@@ -6,7 +6,9 @@ name: Auto-merge dependency PRs
 #
 # One-time repository setup (repo admin, do this once in the GitHub UI):
 #   1. Settings → General → Pull Requests → tick "Allow auto-merge".
-#      (The workflow also tries to enable this via the API below — best-effort.)
+#      This is a one-time admin toggle — the GITHUB_TOKEN inside a workflow
+#      cannot be granted the `administration` scope, so it must be flipped once
+#      in the UI. (The merge step below warns clearly if it is still off.)
 #   2. Settings → Branches → protect `main` → require the
 #      "CI — build, lint & audit / build" status check, so auto-merge waits for
 #      CI to pass before merging (otherwise nothing holds the merge back).
@@ -21,7 +23,6 @@ on:
 permissions:
   contents: write
   pull-requests: write
-  administration: write
 
 concurrency:
   group: auto-merge-${{ github.event.pull_request.number || github.run_id }}
@@ -33,7 +34,7 @@ jobs:
     if: github.event_name == 'pull_request' && (github.actor == 'dependabot[bot]' || github.actor == 'github-actions[bot]')
     runs-on: ubuntu-latest
     env:
-      MERGE_MAJORS: "true"          # set to "false" to skip major-bump auto-merge
+      MERGE_MAJORS: "true" # set to "false" to skip major-bump auto-merge
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       PR_URL: ${{ github.event.pull_request.html_url }}
     steps:
@@ -60,13 +61,15 @@ jobs:
             echo "::notice::Skipping auto-merge for $ut (major). Set MERGE_MAJORS=true to enable."
           fi
 
-      - name: Enable "Allow auto-merge" on the repository (best-effort, one-time)
-        if: steps.decide.outputs.merge == 'true'
-        run: gh api -X PATCH "repos/$GITHUB_REPOSITORY" -f allow_auto_merge=true || true
-
       - name: Enable auto-merge (squash) on the PR
         if: steps.decide.outputs.merge == 'true'
-        run: gh pr merge "$PR_URL" --auto --squash --delete-branch
+        run: |
+          if gh pr merge "$PR_URL" --auto --squash --delete-branch; then
+            echo "Auto-merge enabled — GitHub will squash-merge once required checks pass."
+          else
+            echo "::warning::Auto-merge could not be enabled on this PR. Complete the one-time setup: (1) Settings → General → Pull Requests → tick \"Allow auto-merge\"; (2) Settings → Branches → protect 'main' requiring the \"CI — build, lint & audit\" check. Until then this PR will not merge automatically."
+            exit 0
+          fi
 
   rebase-conflicts:
     name: Rebase open dependency PRs onto main
