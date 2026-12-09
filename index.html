@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="All-in-one showcase of 12 production web projects — React/Vite/TypeScript apps and static HTML/CSS/SCSS templates — bundled for GitHub Pages." />
+  <meta name="theme-color" content="#0b1020" />
+  <title>Web Showcase — 12 Projects, One Gallery</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%236366f1'/%3E%3Ctext x='16' y='22' font-family='Arial' font-size='17' font-weight='bold' text-anchor='middle' fill='white'%3EW%3C/text%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./assets/css/main.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container bar">
+      <a class="brand" href="#top" aria-label="Web Showcase home">
+        <span class="logo" aria-hidden="true">W</span>
+        <span>Web&nbsp;Showcase</span>
+      </a>
+      <nav aria-label="Primary">
+        <a href="#projects">Projects</a>
+        <a href="#stats">Stats</a>
+        <a href="#about">About</a>
+        <span class="badge-count" id="proj-count" aria-live="polite">12 projects</span>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <span id="top"></span>
+    <section class="hero container">
+      <h1>One gallery. <span>Twelve web projects.</span></h1>
+      <p class="lede">
+        A single, GitHub&#8209;Pages&#8209;hosted showcase bundling React/Vite/TypeScript apps
+        and static HTML/CSS/SCSS templates — consolidated, hardened and ready to deploy.
+      </p>
+      <div class="stats" id="stats">
+        <div class="stat"><b id="st-total">12</b><small>Projects</small></div>
+        <div class="stat"><b id="st-react">9</b><small>React / Vite</small></div>
+        <div class="stat"><b id="st-static">3</b><small>Static HTML</small></div>
+        <div class="stat"><b id="st-stack">0</b><small>Unique libraries</small></div>
+      </div>
+      <div class="hero-tech" id="hero-tech" aria-label="Showcase built with"></div>
+    </section>
+
+    <section class="container" id="projects">
+      <div class="controls">
+        <input type="search" id="search" class="search" placeholder="Search projects, tech, fonts…" aria-label="Search projects">
+        <div class="filters" id="filters" role="group" aria-label="Filter projects">
+          <span class="label">Type:</span>
+          <button class="chip active" data-filter-type="all">All</button>
+          <button class="chip" data-filter-type="React/Vite/TS">React / Vite</button>
+          <button class="chip" data-filter-type="Static HTML">Static</button>
+          <span class="label" style="margin-left:.6rem">Category:</span>
+          <button class="chip active" data-filter-cat="all">All</button>
+          <span id="cat-chips"></span>
+        </div>
+      </div>
+
+      <div class="grid" id="grid" aria-live="polite"></div>
+      <p id="empty" hidden style="color:var(--muted);text-align:center;padding:3rem 0">No projects match your filters.</p>
+    </section>
+
+    <section class="container" id="about" style="padding:2rem 0 1rem">
+      <h2 style="margin-top:2rem">About this showcase</h2>
+      <p style="color:var(--muted);max-width:70ch">
+        Twelve upstream projects were consolidated into one deployable monorepo. Version
+        duplicates were merged (keeping the improved build of each), broken images were
+        self&#8209;hosted, missing dependencies were repaired, brand icons removed from
+        modern <code>lucide-react</code> were restored as inline SVGs, every React app
+        builds to a relative&#8209;path static bundle, and every static page gained an SCSS
+        source. The whole gallery deploys to GitHub Pages with no build step required at
+        serve time.
+      </p>
+    </section>
+  </main>
+
+  <!-- Project viewer modal -->
+  <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" hidden>
+    <div class="modal-bar">
+      <span class="title" id="modal-title">Project</span>
+      <span class="url" id="modal-url"></span>
+      <span class="spacer"></span>
+      <a class="ext" id="modal-ext" href="#" target="_blank" rel="noopener">Open in new tab ↗</a>
+      <button class="close" id="modal-close" aria-label="Close viewer">Close ✕</button>
+    </div>
+    <div class="frame-wrap">
+      <iframe id="modal-frame" title="Project preview" loading="lazy"></iframe>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <div class="container cols">
+      <div>
+        <h4>Web Showcase</h4>
+        <p style="margin:0">A curated, hardened bundle of 12 web projects deployed on GitHub Pages.</p>
+      </div>
+      <div>
+        <h4>Built with</h4>
+        <a href="https://sass-lang.com/">SCSS / Dart Sass</a>
+        <a href="https://developer.mozilla.org/docs/Web/JavaScript">Vanilla JavaScript</a>
+        <a href="https://fonts.google.com/">Google Fonts (Inter, JetBrains Mono)</a>
+        <a href="https://vite.dev/">Vite (sub-projects)</a>
+      </div>
+      <div>
+        <h4>Project</h4>
+        <a href="#projects">All projects</a>
+        <a href="#stats">Statistics</a>
+        <a href="#about">About</a>
+      </div>
+    </div>
+    <div class="container license">
+      Released under the <a href="./LICENSE" style="color:var(--text)">MIT License</a> ·
+      <a href="./robots.txt" style="color:var(--muted)">robots.txt</a> ·
+      <a href="./sitemap.xml" style="color:var(--muted)">sitemap</a>
+    </div>
+  </footer>
+
+  <script src="./assets/js/projects.data.js"></script>
+  <script src="./assets/js/showcase.js" defer></script>
+</body>
+</html>

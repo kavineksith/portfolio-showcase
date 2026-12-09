@@ -1,0 +1,68 @@
+# Dependabot — keeps every workspace and the root up to date automatically.
+# `rebase-strategy: enabled` makes Dependabot automatically rebase each PR when
+# it conflicts with `main`, so dependency PRs stay mergeable without manual work.
+# Auto-merging is handled by .github/workflows/dependabot-auto-merge.yml.
+version: 2
+updates:
+  # Root dev tooling (sass, serve)
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    rebase-strategy: enabled
+    labels: [dependencies, security]
+
+  # Every React/Vite sub-project under sources/
+  - package-ecosystem: npm
+    directory: /sources/apex-prime-fitness
+    schedule: { interval: weekly }
+    rebase-strategy: enabled
+    labels: [dependencies, security]
+  - package-ecosystem: npm
+    directory: /sources/ink-rose-tattoo-studio
+    schedule: { interval: weekly }
+    rebase-strategy: enabled
+    labels: [dependencies, security]
+  - package-ecosystem: npm
+    directory: /sources/lumina-luxe-spa
+    schedule: { interval: weekly }
+    rebase-strategy: enabled
+    labels: [dependencies, security]
+  - package-ecosystem: npm
+    directory: /sources/vibeflow-music-app
+    schedule: { interval: weekly }
+    rebase-strategy: enabled
+    labels: [dependencies, security]
+  - package-ecosystem: npm
+    directory: /sources/pulse-pads-studio
+    schedule: { interval: weekly }
+    rebase-strategy: enabled
+    labels: [dependencies, security]
+  - package-ecosystem: npm
+    directory: /sources/freelance-developer-landing
+    schedule: { interval: weekly }
+    rebase-strategy: enabled
+    labels: [dependencies, security]
+  - package-ecosystem: npm
+    directory: /sources/virtual-vesak-celebration
+    schedule: { interval: weekly }
+    rebase-strategy: enabled
+    labels: [dependencies, security]
+  - package-ecosystem: npm
+    directory: /sources/lumiere-saveur
+    schedule: { interval: weekly }
+    rebase-strategy: enabled
+    labels: [dependencies, security]
+  - package-ecosystem: npm
+    directory: /sources/lumiere-grand-hotel
+    schedule: { interval: weekly }
+    rebase-strategy: enabled
+    labels: [dependencies, security]
+
+  # GitHub Actions versions
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly }
+    rebase-strategy: enabled
+    labels: [dependencies]

@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+
+# Part of the Web Showcase gallery.
+# Project: vibeflow-music-app
+Sitemap: ./sitemap.xml

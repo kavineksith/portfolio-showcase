@@ -1,0 +1,5 @@
+@import "tailwindcss";
+
+/* Web Showcase: clamp decorative blobs so they never cause horizontal scroll. */
+html, body { overflow-x: clip; }
+@supports not (overflow: clip) { html, body { overflow-x: hidden; } }

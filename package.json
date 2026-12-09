@@ -1,0 +1,24 @@
+{
+  "name": "portfolio-showcase",
+  "version": "1.0.0",
+  "private": true,
+  "description": "All-in-one showcase of 12 web projects (React/Vite/TS + static) hosted on GitHub Pages.",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "manifest": "node scripts/manifest.mjs",
+    "sass": "sass assets/scss/main.scss assets/css/main.css --style=compressed --no-source-map",
+    "build:apps": "node scripts/build-all.mjs",
+    "build": "npm run manifest && npm run sass && npm run build:apps",
+    "serve": "npx serve . -l 4173",
+    "audit": "node scripts/audit-all.mjs",
+    "update": "node scripts/update-all.mjs"
+  },
+  "devDependencies": {
+    "sass": "^1.109.0",
+    "serve": "^14.2.8"
+  }
+}

@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+
+# Part of the Web Showcase gallery.
+# Project: lumina-luxe-spa
+Sitemap: ./sitemap.xml

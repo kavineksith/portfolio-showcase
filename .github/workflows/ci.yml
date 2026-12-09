@@ -1,0 +1,69 @@
+name: CI — build, lint & audit
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '20'
+          cache: 'npm'
+      - run: npm ci
+      - name: Manifest + SCSS
+        run: |
+          npm run manifest
+          npm run sass
+      - name: Build every React/Vite project (9/9 must succeed)
+        run: npm run build:apps
+      - name: Stage site (smoke check)
+        run: |
+          rm -rf _site && mkdir _site
+          cp -r index.html assets projects robots.txt sitemap.xml LICENSE .nojekyll _site/
+          test -f _site/index.html && test -f _site/assets/js/projects.data.js
+
+  typecheck:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '20'
+          cache: 'npm'
+      - run: npm ci
+      - name: Install + type-check each app
+        run: |
+          for d in sources/*/; do
+            slug=$(basename "$d")
+            echo "::group::typecheck $slug"
+            (cd "$d" && npm install --no-audit --no-fund --legacy-peer-deps --prefer-offline && npx --no-install tsc --noEmit) || echo "::warning file=$slug::type errors in $slug (non-blocking)"
+            echo "::endgroup::"
+          done
+
+  audit:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '20'
+          cache: 'npm'
+      - run: npm ci
+      - name: npm audit (root + every project)
+        run: node scripts/audit-all.mjs

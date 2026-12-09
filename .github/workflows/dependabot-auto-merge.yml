@@ -1,0 +1,93 @@
+name: Auto-merge dependency PRs
+
+# Automatically squash-merges Dependabot and github-actions[bot] dependency PRs
+# once their CI checks pass, and proactively rebases every open dependency PR
+# onto `main` after each push so they stay conflict-free.
+#
+# One-time repository setup (repo admin, do this once in the GitHub UI):
+#   1. Settings → General → Pull Requests → tick "Allow auto-merge".
+#      (The workflow also tries to enable this via the API below — best-effort.)
+#   2. Settings → Branches → protect `main` → require the
+#      "CI — build, lint & audit / build" status check, so auto-merge waits for
+#      CI to pass before merging (otherwise nothing holds the merge back).
+#
+# To require manual review for MAJOR version bumps, set MERGE_MAJORS to "false".
+on:
+  pull_request:
+    types: [opened, reopened, synchronize]
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+  pull-requests: write
+  administration: write
+
+concurrency:
+  group: auto-merge-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  auto-merge:
+    name: Enable auto-merge on dependency PR
+    if: github.event_name == 'pull_request' && (github.actor == 'dependabot[bot]' || github.actor == 'github-actions[bot]')
+    runs-on: ubuntu-latest
+    env:
+      MERGE_MAJORS: "true"          # set to "false" to skip major-bump auto-merge
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      PR_URL: ${{ github.event.pull_request.html_url }}
+    steps:
+      - name: Detect update type (Dependabot PRs only)
+        id: meta
+        if: github.actor == 'dependabot[bot]'
+        uses: dependabot/fetch-metadata@v2
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+        continue-on-error: true
+
+      - name: Decide whether to auto-merge
+        id: decide
+        run: |
+          ut="${{ steps.meta.outputs.update-type }}"
+          if [ "$MERGE_MAJORS" = "true" ]; then
+            echo "merge=true" >> "$GITHUB_OUTPUT"
+            echo "Auto-merge enabled (MERGE_MAJORS=true; update-type=${ut:-n/a})."
+          elif [[ "$ut" == version-update:semver-minor || "$ut" == version-update:semver-patch || -z "$ut" ]]; then
+            echo "merge=true" >> "$GITHUB_OUTPUT"
+            echo "Auto-merge enabled for ${ut:-non-dependabot} PR."
+          else
+            echo "merge=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Skipping auto-merge for $ut (major). Set MERGE_MAJORS=true to enable."
+          fi
+
+      - name: Enable "Allow auto-merge" on the repository (best-effort, one-time)
+        if: steps.decide.outputs.merge == 'true'
+        run: gh api -X PATCH "repos/$GITHUB_REPOSITORY" -f allow_auto_merge=true || true
+
+      - name: Enable auto-merge (squash) on the PR
+        if: steps.decide.outputs.merge == 'true'
+        run: gh pr merge "$PR_URL" --auto --squash --delete-branch
+
+  rebase-conflicts:
+    name: Rebase open dependency PRs onto main
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - name: Update-branch (rebase) every open dependency PR
+        run: |
+          prs=$(gh pr list --state open --limit 100 \
+            --json number,author \
+            --jq '.[] | select(.author.login=="dependabot[bot]" or .author.login=="github-actions[bot]") | .number')
+          if [ -z "$prs" ]; then echo "No open dependency PRs to rebase."; exit 0; fi
+          for pr in $prs; do
+            echo "::group::PR #$pr"
+            if gh api -X PUT "repos/$GITHUB_REPOSITORY/pulls/$pr/update-branch?update_method=rebase" >/dev/null 2>&1; then
+              echo "  rebased onto main"
+            else
+              echo "  conflict — posting comment"
+              gh pr comment "$pr" --body "⚠️ Auto-rebase onto \`main\` failed (merge conflict). Please resolve manually, or close this PR if it has been superseded." 2>/dev/null || true
+            fi
+            echo "::endgroup::"
+          done

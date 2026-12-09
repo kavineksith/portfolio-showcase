@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+
+# Web Showcase — main robots.txt
+# Individual sub-projects each ship their own robots.txt under projects/<slug>/.
+Sitemap: /sitemap.xml
